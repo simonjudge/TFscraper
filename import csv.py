@@ -6,27 +6,51 @@ from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright
 
 journals = {
+    # Augmentative Communication & Assistive Technology
     "Augmentative and Alternative Communication": "iaac20",
-    "Disability and Rehabilitation": "idre20",
-    "Disability and Rehabilitation: Assistive Technology": "iidt20",
     "Assistive Technology": "uaty20",
+    "Disability and Rehabilitation: Assistive Technology": "iidt20",
+
+    # General Rehabilitation & Disability Studies
+    "Disability and Rehabilitation": "idre20",
+    "Disability & Society": "cdso20",
     "Brain Injury": "ibij20",
     "Developmental Neurorehabilitation": "ipdr20",
+    "Neuropsychological Rehabilitation": "pnrh20",
+    "International Journal of Disability, Development and Education": "cijd20",
+    "Journal of Intellectual & Developmental Disability": "cjid20",
+
+    # Speech-Language Pathology, Audiology & Communication Disorders
     "International Journal of Speech-Language Pathology": "iasl20",
     "Clinical Linguistics & Phonetics": "iclp20",
     "Aphasiology": "paph20",
+    "International Journal of Audiology": "iija20",
+    "Logopedics Phoniatrics Vocology": "ilog20",
+    "Speech, Language and Hearing": "yslh20",
+
+    # Physical Therapy, Biomechanics & Motor Control
+    "Physiotherapy Theory and Practice": "iptp20",
+    "European Journal of Physiotherapy": "iejp20",
+    "Journal of Motor Behavior": "vjmb20",
+    "Somatosensory & Motor Research": "ismr20",
+    "Computer Methods in Biomechanics and Biomedical Engineering": "gcmb20",
+
+    # Occupational Therapy
     "Physical & Occupational Therapy In Pediatrics": "ipop20",
     "Physical & Occupational Therapy In Geriatrics": "ipog20",
     "Occupational Therapy In Health Care": "iohc20",
     "Occupational Therapy in Mental Health": "womh20",
-    "European Journal of Physiotherapy": "iejp20",
-    "Physiotherapy Theory and Practice": "iptp20",
-    "International Journal of Audiology": "iija20",
-    "Neuropsychological Rehabilitation": "pnrh20",
-    "Logopedics Phoniatrics Vocology": "ilog20",
-    "Somatosensory & Motor Research": "ismr20",
-    "Journal of Occupational Therapy, Schools, & Early Intervention": "woti20",
-    "Speech, Language and Hearing": "yslh20"
+    "Journal of Occupational Therapy, Schools, & Early Intervention": "wjot20",
+
+    # Applied Neuropsychology & Behavioral Health
+    "Applied Neuropsychology: Adult": "hapn21",
+    "Applied Neuropsychology: Child": "hapc20",
+    "Journal of Mental Health": "ijmh20",
+
+    # Interprofessional Care, Allied Health & Human Factors
+    "Journal of Interprofessional Care": "ijic20",
+    "Medical Teacher": "imte20",
+    "Ergonomics": "terg20"
 }
 
 def main():
@@ -34,6 +58,7 @@ def main():
     results = [
         (
             "Journal Name", 
+            "Impact Factor",
             "Submission to First Decision (Days)", 
             "Submission to First Post-Review Decision (Days)", 
             "Acceptance to Online Publication (Days)", 
@@ -84,10 +109,16 @@ def main():
                 text = soup.get_text(separator=' ')
                 
                 # Initialize variables
+                impact_factor = "N/A"
                 first_decision = "N/A"
                 post_review_decision = "N/A"
                 online_publication = "N/A"
                 acceptance_rate = "N/A"
+
+                # 0. Matches: "Impact Factor: X.X"
+                m_impact = re.search(r'(\d+.\d+).*\s+Impact\s+Factor', text)
+                if m_impact:
+                    impact_factor = m_impact.group(1)
                 
                 # 1. Matches: "X days avg. from submission to first decision"
                 m_first = re.search(r'(\d+).*\s+submission\s+to\s+first\s+decision', text)
@@ -109,8 +140,8 @@ def main():
                 if m_acc:
                     acceptance_rate = m_acc.group(1)
                         
-                results.append((name, first_decision, post_review_decision, online_publication, acceptance_rate))
-                print(f"  -> First Decision: {first_decision} | Post-Review: {post_review_decision} | Pub: {online_publication} | Acc: {acceptance_rate}%")
+                results.append((name, impact_factor, first_decision, post_review_decision, online_publication, acceptance_rate))
+                print(f"  -> Impact Factor: {impact_factor} | First Decision: {first_decision} | Post-Review: {post_review_decision} | Pub: {online_publication} | Acc: {acceptance_rate}%")
                 
             except Exception as e:
                 print(f"Error fetching {code}: {e}")
